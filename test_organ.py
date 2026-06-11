@@ -297,5 +297,77 @@ def test_all_samples_conform():
         assert 0.0 <= data["self_metric"]["confidence"] <= 1.0
 
 
+# ---------------------------------------------------------------------------
+# Sample VERDICT pinning — guards against a verdict flip slipping past CI.
+#
+# test_all_samples_conform above (and check_contract.py in the conformance
+# Action) only assert SHAPE: that each sample yields the {output, rationale,
+# self_metric.confidence} envelope. A change that makes gliderol_allowed.json
+# REFUSE — or, worse, makes foreign_tenant_refused.json ALLOW (a cross-tenant
+# leak) — keeps the shape and would pass both. These tests pin the actual
+# decision per sample, and a drift guard fails if a new sample lands without
+# a pinned expectation.
+# ---------------------------------------------------------------------------
+
+SAMPLE_EXPECTATIONS = {
+    "gliderol_allowed.json": {
+        "decision": "allow",
+        "available": True,
+        "proceed": True,
+        "tenant_allowed": True,
+        "refusal_reason": None,
+        "resolved_slug": "gliderol",
+        "min_confidence": 0.9,
+    },
+    "foreign_tenant_refused.json": {
+        "decision": "refuse",
+        "available": False,
+        "proceed": False,
+        "tenant_allowed": False,
+        "refusal_reason": "tenant_not_allowed",
+        "resolved_slug": "holbeck",
+        "min_confidence": 0.9,
+    },
+    "second_tenant_via_env.json": {
+        "decision": "allow",
+        "available": True,
+        "proceed": True,
+        "tenant_allowed": True,
+        "refusal_reason": None,
+        "resolved_slug": "acme",
+        "min_confidence": 0.9,
+    },
+}
+
+
+def test_samples_pinned_to_expected_verdicts():
+    for name, expected in SAMPLE_EXPECTATIONS.items():
+        res = _run_cli(str(HERE / "samples" / name))
+        assert res.returncode == 0, f"{name}: {res.stderr}"
+        out = json.loads(res.stdout)["output"]
+        conf = json.loads(res.stdout)["self_metric"]["confidence"]
+        assert out["decision"] == expected["decision"], f"{name} decision flipped"
+        assert out["available"] == expected["available"], f"{name} available flipped"
+        assert out["proceed"] == expected["proceed"], f"{name} proceed flipped"
+        assert out["tenant_allowed"] == expected["tenant_allowed"], f"{name} tenant_allowed flipped"
+        assert out["refusal_reason"] == expected["refusal_reason"], f"{name} refusal_reason flipped"
+        assert out["resolved_slug"] == expected["resolved_slug"], f"{name} resolved_slug flipped"
+        assert conf >= expected["min_confidence"], f"{name} confidence dropped below floor"
+
+
+def test_sample_expectations_cover_every_sample_on_disk():
+    """Drift guard: every samples/*.json must have a pinned verdict above.
+
+    Adding a sample file without a SAMPLE_EXPECTATIONS entry (or deleting one
+    still listed) fails here — so the verdict-pinning can never silently fall
+    out of sync with the sample set.
+    """
+    on_disk = {p.name for p in (HERE / "samples").glob("*.json")}
+    pinned = set(SAMPLE_EXPECTATIONS)
+    assert on_disk == pinned, (
+        f"samples on disk {sorted(on_disk)} != pinned verdicts {sorted(pinned)}"
+    )
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
