@@ -1,0 +1,19 @@
+{
+  "inputs": [
+    {"name": "tenant_slug", "type": "string", "required": false},
+    {"name": "creds_configured", "type": "boolean", "required": false},
+    {"name": "operation", "type": "string", "required": false},
+    {"name": "allowed_slugs", "type": "array", "required": false},
+    {"name": "allowed_slugs_raw", "type": "string", "required": false}
+  ],
+  "outputs": [
+    {"name": "decision", "type": "string"},
+    {"name": "available", "type": "boolean"},
+    {"name": "proceed", "type": "boolean"},
+    {"name": "tenant_allowed", "type": "boolean"},
+    {"name": "refusal_reason", "type": "string"},
+    {"name": "resolved_slug", "type": "string"},
+    {"name": "allowed_slugs", "type": "array"},
+    {"name": "operation", "type": "string"}
+  ]
+}

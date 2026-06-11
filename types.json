@@ -1,0 +1,9 @@
+{
+  "_comment": "Vendored copy of the orchestrator connection-standard type vocabulary. The canonical source (orchestrator/feat/drift-gate/types.json) returned 404: Not Found at the time this organ wired its ports.json, so the six JSON-primitive types are vendored here. When the upstream vocabulary is reachable, replace this file with a fetch of it and re-run check_ports.py. No new types are proposed — every port maps cleanly onto a primitive.",
+  "string": {"description": "A JSON string (UTF-8 text). Nullable string ports are documented as 'string' here and carry null as a fail-safe sentinel where noted in ports descriptions."},
+  "boolean": {"description": "A JSON boolean (true/false)."},
+  "integer": {"description": "A JSON integer."},
+  "number": {"description": "A JSON number (integer or float)."},
+  "array": {"description": "A JSON array (ordered list of values)."},
+  "object": {"description": "A JSON object (key/value map)."}
+}
