@@ -101,14 +101,48 @@ echo '{"state":{"tenant_slug":"gliderol","creds_configured":true}}' | python3 or
 ORGAN_INPUT=samples/gliderol_allowed.json python3 organ.py
 ```
 
+## Ports (connection standard)
+
+Beyond the run-shape `CONTRACT`, this organ declares a **`ports.json`** — the
+typed coupling that lets the composer wire organs by type instead of by
+hand-written adapter (the "Lego stud"; see orchestrator `CONNECTORS.md`).
+
+| Side | Port (key) | Type | Notes |
+|------|-----------|------|-------|
+| input  | `tenant_slug` (required) | `TenantContext` | the tenant the gate consumes (produced upstream by `organ-tenant`) |
+| output | `decision` | `AccessVerdict` | the access-gate verdict |
+
+`AccessVerdict` is a **proposed** addition to the shared vocabulary (staged in
+[`proposed_types.json`](proposed_types.json) for promotion into
+orchestrator `types.json`): the access-gate analogue of `ClaimVerdict`
+(`ClaimVerdict` = "may a *worker claim work* now"; `AccessVerdict` = "may *this
+tenant reach a gated resource* now"). Kept distinct so a claim-router never
+mistakes an access decision for a claim-timing one.
+
+Type validation is **hermetic**: the orchestrator repo is private, so the
+conformance Action (repo-scoped token) can't fetch its `types.json` live. The
+vocabulary is therefore a pinned snapshot in
+[`vocab_types.json`](vocab_types.json); re-sync it when the upstream vocabulary
+changes.
+
+> **Known limitation.** `decide()` reads its request flattened across sibling
+> scalar state keys (`tenant_slug`, `creds_configured`, `operation`,
+> `allowed_slugs`) and writes its verdict flattened across sibling output keys,
+> rather than consuming/emitting a single typed payload at one key. Full
+> zero-hand-wiring snap-in (e.g. `organ-tenant` → this gate) needs a follow-up
+> `decide()` I/O refactor to read one typed request and write one typed verdict.
+> This manifest declares the ports at the keys `decide()` provably reads/writes
+> today, which is the correct first step.
+
 ## Test
 
 ```bash
-python -m pytest -q       # unit + CLI/subprocess contract tests
+python -m pytest -q       # unit + CLI/subprocess contract + ports tests
 python3 check_contract.py  # contract shape on every sample + empty state
+python3 check_ports.py     # ports.json parses, types ∈ vocabulary, decide reads/writes declared names
 ```
 
-CI (`.github/workflows/conformance.yml`) runs both on every push/PR.
+CI (`.github/workflows/conformance.yml`) runs all three on every push/PR.
 
 ## Provenance
 

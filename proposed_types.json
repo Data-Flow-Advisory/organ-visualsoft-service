@@ -1,0 +1,12 @@
+{
+  "_README": "Connection-type(s) this organ PROPOSES for promotion into the shared vocabulary (Data-Flow-Advisory/orchestrator types.json @ feat/drift-gate). Until merged upstream, the conformance check treats published-snapshot (vocab_types.json) UNION proposed (this file) as the effective vocabulary and prints a ::notice:: for every proposed type a port uses — so the build stays green while the proposal stays loud. When upstream adopts a type, delete it here and re-sync vocab_types.json. New types are added deliberately, not freely: sprawl defeats the standard (CONNECTORS.md).",
+  "version": 1,
+  "types": {
+    "AccessVerdict": {
+      "desc": "A tenant/resource access-gate verdict: allow|refuse, whether the gated resource is available and the requested operation may proceed, the refusal reason, and the resolved slug + effective allow-list. The access-gate analogue of ClaimVerdict — ClaimVerdict answers 'may a worker claim work now', AccessVerdict answers 'may THIS tenant reach a gated external resource now'. Distinct so a claim-router never mistakes an access decision for a claim-timing decision. Produced by tenant-scoped access gates (organ-visualsoft-service and any future external-connector gate).",
+      "schema": {"decision": "str", "available": "bool", "proceed": "bool", "tenant_allowed": "bool", "refusal_reason": "str", "resolved_slug": "str", "allowed_slugs": "array", "operation": "str"},
+      "produced_by_eg": ["organ-visualsoft-service"],
+      "consumed_by_eg": []
+    }
+  }
+}
