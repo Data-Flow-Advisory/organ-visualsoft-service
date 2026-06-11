@@ -1,0 +1,10 @@
+{
+  "state": {
+    "tenant_slug": "holbeck",
+    "creds_configured": true,
+    "operation": "live_summary"
+  },
+  "context": {
+    "allowed_slugs_raw": "gliderol"
+  }
+}

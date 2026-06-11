@@ -1,0 +1,10 @@
+{
+  "state": {
+    "tenant_slug": "acme",
+    "creds_configured": true,
+    "operation": "list_products"
+  },
+  "context": {
+    "allowed_slugs_raw": "gliderol, acme"
+  }
+}

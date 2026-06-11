@@ -1,0 +1,11 @@
+{
+  "state": {
+    "tenant_slug": "gliderol",
+    "creds_configured": true,
+    "operation": "lookup_order"
+  },
+  "context": {
+    "allowed_slugs_raw": null,
+    "default_allowed_slugs": ["gliderol"]
+  }
+}
