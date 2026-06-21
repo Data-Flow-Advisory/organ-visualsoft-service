@@ -1,0 +1,12 @@
+{
+  "_comment": "Connection-standard ports manifest (the Lego stud) for organ-visualsoft-service — a tenant-scoped access gate. See orchestrator CONNECTORS.md. Types resolve against the vendored vocabulary snapshot (vocab_types.json) UNION this organ's proposed additions (proposed_types.json).",
+  "_inputs_read_by_decide": "decide(state, context) reads these state keys: tenant_slug (str, the tenant requesting access — the required gate key), creds_configured (bool, caller-probed VisualSoftConnector().is_configured()), operation (str, the gated surface), allowed_slugs (array, explicit allow-list), allowed_slugs_raw (str, raw env allow-list). The first three+allow-list together form one logical AccessRequest payload; tenant_slug is its required anchor and the wiring address declared below. TenantContext is the upstream producer type (organ-tenant) the gate consumes the tenant identity from.",
+  "_outputs_written_by_decide": "decide() writes one flat verdict object under output with keys: decision, available, proceed, tenant_allowed, refusal_reason, resolved_slug, allowed_slugs, operation. Together they are one AccessVerdict payload; decision is its primary field and the wiring address declared below.",
+  "_known_limitation": "decide() currently reads its request flattened across sibling scalar state keys (tenant_slug, creds_configured, ...) and writes its verdict flattened across sibling output keys, rather than consuming/emitting a single typed payload at one key. The composer wires key->key by type, so full snap-in composability (e.g. organ-tenant's TenantContext -> this gate with zero hand-wiring) needs a follow-up decide() I/O refactor to read one typed request and write one typed verdict. This manifest declares the ports at the keys decide() provably reads/writes today and is the correct first step. See the PR description.",
+  "inputs": [
+    {"name": "tenant_slug", "type": "TenantContext", "required": true}
+  ],
+  "outputs": [
+    {"name": "decision", "type": "AccessVerdict"}
+  ]
+}
